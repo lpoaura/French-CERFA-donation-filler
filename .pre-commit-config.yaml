@@ -3,20 +3,34 @@ default_stages: [pre-commit]
 fail_fast: true
 
 repos:
+  # Basic hooks for code cleaning
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
       - id: check-yaml
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: debug-statements
 
+  # Python code formatting and linting
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.9.0
+    hooks:
+      - id: ruff
+        args: [--fix, --show-fixes]
+      - id: ruff-format
+
+  # Poetry for dependency management
   - repo: https://github.com/python-poetry/poetry
-    rev: '2.4.1'  # ajoutez la version ici
+    rev: '2.4.1'
     hooks:
       - id: poetry-check
       - id: poetry-lock
-      - id: poetry-install
 
+  # Export requirements.txt from pyproject.toml
   - repo: https://github.com/python-poetry/poetry-plugin-export
     rev: '1.10.0'
     hooks:
@@ -24,30 +38,32 @@ repos:
         args: ["--without-hashes", "-f", "requirements.txt", "-o", "requirements.txt"]
         verbose: true
 
-  - repo: https://github.com/psf/black
-    rev: 26.5.1
+  # Custom hook to update all dependencies (manual only)
+  - repo: local
     hooks:
-      - id: black
+      - id: update-dependencies
+        name: Update all dependencies
+        entry: ./scripts/update_dependencies.sh
+        language: script
+        pass_filenames: false
+        stages: [manual]
+        always_run: true
 
-  - repo: https://github.com/timothycrosley/isort
-    rev: 9.0.0a3
+  # Custom hook to check for outdated Python dependencies in CI
+  - repo: local
     hooks:
-      - id: isort
-        name: isort (python)
-  - repo: https://github.com/pycqa/flake8
-    rev: 7.3.0
-    hooks:
-      - id: flake8
-        additional_dependencies: [flake8-isort]
-  # - repo: https://github.com/pre-commit/mirrors-eslint
-  #   rev: "v8.40.0" # Use the sha / tag you want to point at
-  #   hooks:
-  #     - id: eslint
-  #       types: [file]
-  #       types_or: [javascript, jsx, ts, tsx, vue]
+      - id: check-outdated-deps
+        name: Check for outdated dependencies
+        entry: bash -c 'poetry show --outdated && echo "::error::Outdated dependencies found. Run poetry update." || echo "Dependencies up to date"'
+        language: system
+        pass_filenames: false
+        stages: [manual]
+        always_run: true
 
-# sets up .pre-commit-ci.yaml to ensure pre-commit dependencies stay up to date
 ci:
   autoupdate_schedule: weekly
+  autoupdate_commit_msg: "chore: update pre-commit hooks"
+  autoupdate_skip: []
+  autofix_commit_msg: "style: pre-commit autofix"
   skip: []
   submodules: false
