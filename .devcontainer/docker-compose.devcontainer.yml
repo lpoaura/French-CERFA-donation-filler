@@ -1,0 +1,71 @@
+# Development configuration for VSCode Dev Containers
+# This is automatically merged with the main docker-compose.yml by VSCode
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+    container_name: cerfafiller-dev
+    command: sleep infinity
+    environment:
+      # Development environment
+      DEBUG: "true"
+      RUN_MIGRATIONS: "false"
+      LOAD_INITIAL_DATA: "false"
+      SECURE_SSL_REDIRECT: "false"
+      SESSION_COOKIE_SECURE: "false"
+      CSRF_COOKIE_SECURE: "false"
+
+      # Database - Use host Docker network for direct access
+      DATABASE_URL: "postgres://dbuser:dbpassword@db:5432/cerfafiller_dev"
+
+      # VSCode remote container settings
+      PYTHONPATH: "/app"
+      DEBIAN_FRONTEND: "noninteractive"
+      TZ: "Europe/Paris"
+    volumes:
+      # Mount the app directory for live reloading
+      - ..:/app:cached
+      # Persist Python packages in a volume for faster installs
+      - dev-pip-cache:/root/.cache/pip
+      - dev-pip-lib:/usr/local/lib/python3.12/site-packages
+    ports:
+      - "8000:8000"
+      - "5678:5678"  # Debug port
+    depends_on:
+      - db
+    networks:
+      - default
+      - host
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  db:
+    image: postgres:15-alpine
+    container_name: cerfafiller-db-dev
+    environment:
+      POSTGRES_USER: dbuser
+      POSTGRES_PASSWORD: dbpassword
+      POSTGRES_DB: cerfafiller_dev
+    volumes:
+      - dev-postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dbuser -d cerfafiller_dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  dev-pip-cache:
+  dev-pip-lib:
+  dev-postgres-data:
+
+networks:
+  default:
+    driver: bridge

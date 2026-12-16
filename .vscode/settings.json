@@ -1,0 +1,78 @@
+{
+    "python.linting.enabled": true,
+    "python.formatting.provider": "ruff",
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "ms-python.ruff",
+
+    // Ruff configuration
+    "[python]": {
+        "editor.codeActionsOnSave": {
+            "source.fixAll.ruff": "explicit"
+        }
+    },
+    "ruff.formatOnSave": true,
+    "ruff.lintOnSave": true,
+
+    // Auto-completion and analysis
+    "python.analysis.typeCheckingMode": "basic",
+    "python.analysis.useLibraryCodeForTypes": true,
+    "python.analysis.diagnosticMode": "openFilesOnly",
+
+    // Django specific
+    "python.linting.djangoEnabled": true,
+
+    // Files to exclude
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/*.pyc": true,
+        ".pytest_cache": true,
+        ".mypy_cache": true,
+        ".venv": true,
+        "node_modules": true,
+        "*.sqlite3": true,
+        ".DS_Store": true,
+        "Thumbs.db": true
+    },
+
+    // Search
+    "search.exclude": {
+        "**/node_modules": true,
+        "**/.venv": true,
+        "**/__pycache__": true,
+        "**/*.pyc": true,
+        ".pytest_cache": true,
+        ".mypy_cache": true
+    },
+
+    // Terminal settings
+    "terminal.integrated.env.linux": {
+        "PYTHONPATH": "/app"
+    },
+
+    // Git
+    "git.ignoreMissingGitWarning": true,
+    "git.enableSmartCommit": true,
+
+    // workspace trust
+    "security.workspace.trust.enabled": true,
+
+    // SQLTools configuration
+    "sqltools.connections": [
+        {
+            "name": "cerfafiller_dev_db",
+            "driver": "PostgreSQL",
+            "server": "db",
+            "port": 5432,
+            "database": "cerfafiller_dev",
+            "username": "dbuser",
+            "password": "dbpassword"
+        }
+    ],
+
+    // Emmet
+    "emmet.triggerExpansionOnTab": true,
+    "emmet.includeLanguages": {
+        "django-html": "html",
+        "jinja2": "html"
+    }
+}

@@ -1,0 +1,103 @@
+// For format details, see https://aka.ms/devcontainer.json
+{
+    "name": "cerfafiller (Python + Django)",
+    "dockerComposeFile": ["../docker-compose.yml", "docker-compose.devcontainer.yml"],
+    "service": "app",
+    "workspaceFolder": "/app",
+    "shutdownAction": "stopCompose",
+
+    "features": {
+        "ghcr.io/devcontainers/features/git:1": {},
+        "ghcr.io/devcontainers/features/github-cli:1": {}
+    },
+
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.python",
+                "ms-python.vscode-pylance",
+                "ms-python.ruff",
+                "mtxr.sqltools",
+                "mtxr.sqltools-driver-pg",
+                "batisteo.vscode-django",
+                "wholroyd.jinja",
+                "redhat.vscode-yaml",
+                "ms-azuretools.vscode-docker",
+                "eamodio.gitlens",
+                "usernamehw.errorlens",
+                "streetsidesoftware.code-spell-checker"
+            ],
+            "settings": {
+                "python.defaultInterpreterPath": "/usr/local/bin/python",
+                "python.linting.enabled": true,
+                "python.formatting.provider": "none",
+
+                // Formatters
+                "editor.defaultFormatter": "astral-sh.ruff",
+                "editor.formatOnSave": true,
+
+                // Black
+                "python.formatting.blackArgs": ["--line-length", "79"],
+
+                // isort
+                "python.sortImports.args": ["--settings-path", "/app/pyproject.toml"],
+                "python.sortImports.path": ["/app"],
+
+                // Flake8 / Ruff
+                "python.linting.flake8Enabled": false,
+                "[python]": {
+                    "editor.codeActionsOnSave": {
+                        "source.organizeImports": "explicit"
+                    }
+                },
+
+                // JFramework
+                "python.analysis.typeCheckingMode": "basic",
+
+                // Django
+                "python.linting.djangoEnabled": true,
+
+                // Files
+                "files.exclude": {
+                    "**/__pycache__": true,
+                    "**/*.pyc": true,
+                    ".pytest_cache": true,
+                    ".mypy_cache": true,
+                    ".venv": true,
+                    "node_modules": true
+                },
+
+                // Terminal
+                "terminal.integratedProfiles.linux": {
+                    "bash (dev)": {
+                        "path": "/bin/bash",
+                        "args": ["-c", "cd /app && bash"]
+                    }
+                },
+                "terminal.integrated.defaultProfile.linux": "bash (dev)"
+            }
+        }
+    },
+
+    "forwardPorts": [8000, 5678],
+    "portsAttributes": {
+        "8000": {
+            "label": "Django dev server",
+            "onAutoForward": "notify"
+        },
+        "5678": {
+            "label": "Debugger",
+            "onAutoForward": "silent"
+        }
+    },
+
+    "postCreateCommand": "pip install -r /app/requirements.txt && pip install debugpy && python -m venv /app/.venv && source /app/.venv/bin/activate && pip install -r /app/requirements.txt && python -m pip install --upgrade pip && pre-commit install",
+    "postStartCommand": "echo 'Dev container ready! Run: source /app/.venv/bin/activate && python manage.py runserver 0.0.0.0:8000'",
+
+    "remoteUser": "appuser",
+    "containerUser": "appuser",
+
+    "runArgs": [
+        "--network=host"
+    ]
+}
