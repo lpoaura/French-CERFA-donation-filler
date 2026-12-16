@@ -31,6 +31,10 @@ from .forms import (
     PrivateIndividualForm,
 )
 from .models import BeneficiaryOrganization, Companies, PrivateIndividual
+from .resources import (
+    CompaniesExportResource,
+    PrivateIndividualExportResource,
+)
 
 
 # HOME
@@ -126,6 +130,36 @@ class BaseListView(ListView):
         return context
 
 
+class XlsxExportMixin:
+    """Export the (filtered) queryset of a list view as an .xlsx file.
+
+    Combine with a BaseListView subclass so that get_queryset() applies
+    the same filters as the list page (the current querystring is passed
+    to the export URL).
+    """
+
+    export_resource_class = None
+    export_basename = "export"
+
+    def get_export_filename(self):
+        return f"{self.export_basename}_{timezone.now():%Y%m%d}.xlsx"
+
+    def get(self, request, *args, **kwargs):
+        resource = self.export_resource_class()
+        dataset = resource.export(queryset=self.get_queryset())
+        response = HttpResponse(
+            dataset.xlsx,
+            content_type=(
+                "application/vnd.openxmlformats-officedocument."
+                "spreadsheetml.sheet"
+            ),
+        )
+        response["Content-Disposition"] = (
+            f'attachment; filename="{self.get_export_filename()}"'
+        )
+        return response
+
+
 class CompaniesCerfaToPdf(DetailView):
     template_name = "companies_cerfa.svg"
     model = Companies
@@ -162,9 +196,8 @@ class CompaniesCerfaToPdf(DetailView):
         writer.write(output_pdf)
         output_pdf.seek(0)  # Move to the beginning of the BytesIO stream
 
-        response.write(
-            output_pdf.read()
-        )  # Write the PDF content to the response
+        # Write the PDF content to the response
+        response.write(output_pdf.read())
 
         return response
 
@@ -182,7 +215,8 @@ class CompaniesCerfaToPdf(DetailView):
 
 
 @method_decorator(
-    permission_required("cerfa_filler.view_companies"), name="dispatch"
+    permission_required("cerfa_filler.view_companies"),
+    name="dispatch",
 )
 class CompaniesListView(LoginRequiredMixin, BaseListView):
     model = Companies
@@ -216,8 +250,16 @@ class CompaniesListView(LoginRequiredMixin, BaseListView):
         return queryset
 
 
+class CompaniesExportView(
+    XlsxExportMixin, CompaniesListView, LoginRequiredMixin
+):
+    export_resource_class = CompaniesExportResource
+    export_basename = "personnes_morales"
+
+
 @method_decorator(
-    permission_required("cerfa_filler.add_companies"), name="dispatch"
+    permission_required("cerfa_filler.add_companies"),
+    name="dispatch",
 )
 class CompaniesCreateView(LoginRequiredMixin, CreateView):
     model = Companies
@@ -227,7 +269,8 @@ class CompaniesCreateView(LoginRequiredMixin, CreateView):
 
 
 @method_decorator(
-    permission_required("cerfa_filler.change_companies"), name="dispatch"
+    permission_required("cerfa_filler.change_companies"),
+    name="dispatch",
 )
 class CompaniesUpdateView(LoginRequiredMixin, UpdateView):
     model = Companies
@@ -283,6 +326,13 @@ class PrivateIndividualListView(LoginRequiredMixin, BaseListView):
             queryset = queryset.filter(donation_nature=donation_nature)
         print(queryset.query)
         return queryset
+
+
+class PrivateIndividualExportView(
+    XlsxExportMixin, PrivateIndividualListView, LoginRequiredMixin
+):
+    export_resource_class = PrivateIndividualExportResource
+    export_basename = "personnes_physiques"
 
 
 @method_decorator(
@@ -362,9 +412,8 @@ class PrivateIndividualCerfaToPdf(DetailView):
         writer.write(output_pdf)
         output_pdf.seek(0)  # Move to the beginning of the BytesIO stream
 
-        response.write(
-            output_pdf.read()
-        )  # Write the PDF content to the response
+        # Write the PDF content to the response
+        response.write(output_pdf.read())
 
         return response
 

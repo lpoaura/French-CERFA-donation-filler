@@ -3,12 +3,14 @@ from django.urls import path
 from .views import (
     CompaniesCerfaToPdf,
     CompaniesCreateView,
+    CompaniesExportView,
     CompaniesListView,
     CompaniesUpdateValidDateView,
     CompaniesUpdateView,
     Home,
     PrivateIndividualCerfaToPdf,
     PrivateIndividualCreateView,
+    PrivateIndividualExportView,
     PrivateIndividualListView,
     PrivateIndividualUpdateValidDateView,
     PrivateIndividualUpdateView,
@@ -26,6 +28,11 @@ urlpatterns = [
     ),
     path(
         "companies/list/", CompaniesListView.as_view(), name="companies-list"
+    ),
+    path(
+        "companies/export/",
+        CompaniesExportView.as_view(),
+        name="companies-export",
     ),
     path(
         "companies/create/",
@@ -52,6 +59,11 @@ urlpatterns = [
         "individuals/list/",
         PrivateIndividualListView.as_view(),
         name="private-individual-list",
+    ),
+    path(
+        "individuals/export/",
+        PrivateIndividualExportView.as_view(),
+        name="private-individual-export",
     ),
     path(
         "individuals/create/",

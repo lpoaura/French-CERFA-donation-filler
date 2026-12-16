@@ -35,6 +35,7 @@
           {% if perms.cerfa_filler.change_validation %}
             <button type="submit" form="update-form" class="btn btn-success">✔ Valider</button>
           {% endif %}
+          <a class="btn btn-info" href="{% url 'cerfa_filler:companies-export' %}?{{ request.GET.urlencode }}">⬇ Export</a>
         </div>
 
         {% comment %} <div class="row">
