@@ -3,6 +3,7 @@
 import multi_email_field.fields
 from django.db import migrations
 
+
 def migrate_emails(apps, schema_editor):
     # We can't import the Person model directly as it may be a newer
     # version than this migration expects. We use the historical version.

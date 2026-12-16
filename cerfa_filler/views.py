@@ -32,6 +32,7 @@ from .forms import (
 )
 from .models import BeneficiaryOrganization, Companies, PrivateIndividual
 
+
 # HOME
 
 
@@ -154,9 +155,7 @@ class CompaniesCerfaToPdf(DetailView):
         filename = f"recu_fiscal_don-{self.object.order_number}.pdf"
         # Create a response with the merged PDF
         response = HttpResponse(content_type="application/pdf")
-        response[
-            "Content-Disposition"
-        ] = f'attachment; filename="{filename}"'  # noqa: E702
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'  # noqa: E702
 
         # Write the merged PDF to the response
         output_pdf = io.BytesIO()  # Create a BytesIO object for the output
@@ -356,9 +355,7 @@ class PrivateIndividualCerfaToPdf(DetailView):
         filename = f"recu_fiscal_don-{self.object.order_number}.pdf"
         # Create a response with the merged PDF
         response = HttpResponse(content_type="application/pdf")
-        response[
-            "Content-Disposition"
-        ] = f'attachment; filename="{filename}"'  # noqa: E702
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'  # noqa: E702
 
         # Write the merged PDF to the response
         output_pdf = io.BytesIO()  # Create a BytesIO object for the output

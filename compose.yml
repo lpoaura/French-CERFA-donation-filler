@@ -4,6 +4,8 @@ services:
     build:
       context: .
       dockerfile: ./Dockerfile
+    # For development, use the .devcontainer/docker-compose.devcontainer.yml
+    # Run with: docker compose -f compose.yml -f .devcontainer/docker-compose.devcontainer.yml up
     env_file:
       - .env
     environment:

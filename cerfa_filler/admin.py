@@ -10,6 +10,7 @@ from .models import (
     PrivateIndividual,
 )
 
+
 # Register your models here.
 
 

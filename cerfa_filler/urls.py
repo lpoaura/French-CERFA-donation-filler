@@ -14,6 +14,7 @@ from .views import (
     PrivateIndividualUpdateView,
 )
 
+
 app_name = "cerfa_filler"
 
 urlpatterns = [

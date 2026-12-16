@@ -2,6 +2,7 @@ import re
 
 from django import template
 
+
 register = template.Library()
 
 DEFAULT_MAX_WIDTH = 718.0

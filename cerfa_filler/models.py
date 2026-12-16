@@ -1,24 +1,26 @@
 import urllib.parse
-from typing import Optional
 from uuid import uuid4
 
 from django.conf import settings
 from django.db import models
 from django.template.defaultfilters import date
 from django.urls import reverse
-from django.utils.timezone import localtime as _localtime
-from django.utils.timezone import now
+from django.utils.timezone import localtime as _localtime, now
 from multi_email_field.fields import MultiEmailField
 from num2words import num2words
 
 
 def localtime(value):
     """
-    Renders a <time> element with an ISO 8601 datetime and a fallback display value.
+    Renders a <time> element with an ISO 8601 datetime and a fallback display.
+
     Example:
       {{ comment.added|localtime }}
+
     Outputs:
-      <time datetime="2024-05-19T10:34:00+02:00" class="local-time">May 19, 2024 at 10:34 AM</time>
+      <time datetime="2024-05-19T10:34:00+02:00" class="local-time">
+        May 19, 2024 at 10:34 AM
+      </time>
     """
     if not value:
         return ""
@@ -74,10 +76,12 @@ class EmailBaseModel(models.Model):
     def mailto(self):
         if self.emails:
             formattedBody = (
-                "Bonjour,\n\nVeuillez trouver ci-dessous le lien pour récupérer"
-                " le reçu fiscal suite à votre don à la LPO AuRA.\n\nEn vous remerciant"
-                f" pour votre soutien et votre générosité.\n\n{self.cerfa_url}\n\n"
-                "Je reste à votre disposition si nécessaire.\nBien cordialement,"
+                "Bonjour,\n\nVeuillez trouver le lien pour récupérer"
+                " le reçu fiscal suite à votre don à la LPO AuRA.\n\n"
+                "Merci pour votre soutien et votre générosité.\n\n"
+                f"{self.cerfa_url}\n\n"
+                "Je reste à votre disposition si nécessaire.\n"
+                "Bien cordialement,"
             )
             formattedSubject = "Reçu fiscal LPO AuRA"
             mailto = (
@@ -186,7 +190,7 @@ class CashDonationBaseModel(models.Model):
         abstract = True
 
     @property
-    def cash_donation_as_text(self) -> Optional[str]:
+    def cash_donation_as_text(self) -> str | None:
         if self.cash_donation:
             return num2words(self.cash_donation, lang="fr", to="currency")
 
@@ -210,7 +214,7 @@ class InkindDonationBaseModel(models.Model):
         abstract = True
 
     @property
-    def inkind_donation_as_text(self) -> Optional[str]:
+    def inkind_donation_as_text(self) -> str | None:
         if self.inkind_donation:
             return num2words(self.inkind_donation, lang="fr", to="currency")
 
@@ -301,9 +305,12 @@ class Companies(
         return f"{self.year}-PM-{self.order}"
 
     @property
-    def metadata(self) -> Optional[str]:
+    def metadata(self) -> str | None:
         if self.timestamp_update:
-            return f"Créé le {localtime(self.timestamp_create)}, mis à jour le {localtime(self.timestamp_update)}"
+            return (
+                f"Créé le {localtime(self.timestamp_create)}, "
+                f"mis à jour le {localtime(self.timestamp_update)}"
+            )
 
         else:
             return f"Créé le {localtime(self.timestamp_create)}"

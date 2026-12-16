@@ -8,61 +8,79 @@ authors = [
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "django (>=5.2.4,<6.0.0)",
-    "pypdf (>=5.8.0,<6.0.0)",
+    "django (>=5.2.19,<6.0.0)",
+    "pypdf (>=7.2.0,<8.0.0)",
     "num2words (>=0.5.14,<0.6.0)",
-    "weasyprint (>=66.0,<67.0)",
-    "django-bootstrap5 (>=26.2,<27.0)",
-    "django-import-export (>=4.3.9,<5.0.0)",
-    "tablib[xlsx] (>=3.8.0,<4.0.0)",
+    "weasyprint (>=70.0,<71.0)",
+    "django-bootstrap5 (>=26.4,<27.0)",
+    "django-import-export (>=4.4.6,<5.0.0)",
+    "tablib[xlsx] (>=3.10.0,<4.0.0)",
     "python-decouple (>=3.8,<4.0)",
-    "dj-database-url (>=3.0.1,<4.0.0)",
-    "psycopg (>=3.2.9,<4.0.0)",
+    "dj-database-url (>=3.1.2,<4.0.0)",
+    "psycopg (>=3.3.9,<4.0.0)",
     "django-multi-email-field (>=0.8.0,<0.9.0)",
-    "whitenoise (>=6.9,<7.0)",
-    "gunicorn (>=23,<24)",
+    "whitenoise (>=6.12.0,<7.0)",
+    "gunicorn (>=27.0.1,<28.0.0)",
 ]
 
 [tool.poetry]
 package-mode = false
 
-[tool.isort]
-include_trailing_comma = true
-line_length = 79
-multi_line_output = 3
-profile = "black"
+[tool.ruff]
 
-[tool.black]
-exclude = '''
-(
-  /(
-      \.eggs         # exclude a few common directories in the
-    | \.git          # root of the project
-    | \.hg
-    | \.mypy_cache
-    | \.tox
-    | \.venv
-    | _build
-    | buck-out
-    | build
-    | dist
-  )/
-  | foo.py           # also separately exclude a file named foo.py in
-                     # the root of the project
-)
-'''
-include = '\.pyi?$'
+# Line length (black default is 88, but you had 79)
 line-length = 79
-target-version = ['py38']
+
+# Target Python version
+target-version = "py312"
+
+# Exclude files and directories
+exclude = [
+  ".eggs",
+  ".git",
+  ".hg",
+  ".mypy_cache",
+  ".tox",
+  ".venv",
+  "_build",
+  "buck-out",
+  "build",
+  "dist",
+  "foo.py",
+  "**/migrations/**",
+]
+
+# Rules configuration
+[tool.ruff.lint]
+# Use Black-compatibleoline length
+select = [
+  "E",   # pycodestyle errors
+  "F",   # Pyflakes
+  "B",   # flake8-bugbear
+  "C4",  # flake8-comprehensions
+  "UP",  # pyupgrade
+  "I",   # isort
+]
+ignore = []
+
+# Import sorting (replaces isort)
+[tool.ruff.lint.isort]
+known-first-party = ["cerfafiller"]
+combine-as-imports = true
+lines-after-imports = 2
+
+[tool.ruff.format]
+# Black-compatible formatting
+quote-style = "double"
+indent-style = "space"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.poetry.group.dev.dependencies]
-black = "^25.1.0"
-isort = "^6.0.1"
-pre-commit = "^4.2.0"
+ruff = "^0.9.0"
+pre-commit = "^4.7.0"
 
 
 [tool.poetry.requires-plugins]

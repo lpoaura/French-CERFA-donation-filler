@@ -3,6 +3,7 @@ from django.views.generic import TemplateView
 
 from .views import DeleteAccountView
 
+
 app_name = "accounts"
 
 urlpatterns = [
